@@ -1,5 +1,7 @@
 danmaku/*
 *.toml
 *.log
+__pycache__/
+*.pyc
 .*
 !.gitattributes

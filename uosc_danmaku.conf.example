@@ -8,3 +8,11 @@ api_server=https://api.dandanplay.net|官方,http://127.0.0.1:9321/YOUR_TOKEN|�
 # Leave both empty to use the upstream shared application credentials.
 dandanplay_app_id=
 dandanplay_app_secret=
+
+# Optional Bangumi scrobbling. Requires Python 3, curl and a personal token.
+# Generate a token at https://next.bgm.tv/demo/access-token and keep it local.
+bangumi_scrobble=no
+bangumi_access_token=
+bangumi_watched_percent=90
+bangumi_auto_complete=yes
+bangumi_private=no
