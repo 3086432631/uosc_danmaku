@@ -785,6 +785,23 @@ api_server
 api_server=https://api.dandanplay.net
 ```
 
+多服务配置中的备注会显示在搜索结果标题前，例如：
+
+```ini
+api_server=https://api.dandanplay.net|官方,http://127.0.0.1:9321/YOUR_TOKEN|自建
+```
+
+搜索菜单会显示为 `[官方] 作品名`、`[自建] 作品名`。多个服务会并发搜索，每条结果会继续使用返回它的服务读取剧集和弹幕。
+
+如已从 [弹弹play DevCenter](https://dev.dandanplay.com/) 获得独立凭证，可以在本机配置中填写：
+
+```ini
+dandanplay_app_id=YOUR_APP_ID
+dandanplay_app_secret=YOUR_APP_SECRET
+```
+
+凭证仅应写入本机的 `script-opts/uosc_danmaku.conf`，不要提交到 Git 仓库、日志或截图。未填写时保持上游默认的共享应用凭证。
+
 </details>
 
 ---

@@ -1,4 +1,5 @@
 danmaku/*
 *.toml
+*.log
 .*
 !.gitattributes

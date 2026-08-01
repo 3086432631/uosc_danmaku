@@ -86,7 +86,7 @@ local function make_handle_response(ctx)
         end
 
         if err then
-            msg.debug(("search anime failed for %s: %s"):format(server, tostring(err)))
+            msg.debug(("search anime failed for %s: %s"):format(redact_api_url(server), tostring(err)))
             ctx.remaining.n = math.max(0, ctx.remaining.n - 1)
             if ctx.remaining.n == 0 then pcall(do_final_update) end
             return
@@ -112,7 +112,7 @@ local function make_handle_response(ctx)
                     end
                 end
                 table.insert(ctx.server_items[server], {
-                    title = anime.animeTitle,
+                    title = (note and note ~= "" and ("[" .. note .. "] ") or "") .. anime.animeTitle,
                     hint = hint,
                     value = { "script-message-to", mp.get_script_name(), "search-episodes-event", anime.animeTitle, anime.bangumiId, server },
                 })
@@ -212,7 +212,9 @@ function get_animes(query)
         show_message(initial_message, 30)
     end
 
-    msg.verbose("尝试获取番剧数据，servers: " .. table.concat(servers, ", ") .. " query: " .. query)
+    local safe_servers = {}
+    for _, server in ipairs(servers) do safe_servers[#safe_servers + 1] = redact_api_url(server) end
+    msg.verbose("尝试获取番剧数据，servers: " .. table.concat(safe_servers, ", ") .. " query: " .. query)
 
     local build_args = make_build_args(encoded_query)
 
