@@ -19,6 +19,13 @@ local function generateXSignature(url, time, appid, app_accept)
     return base64Hash
 end
 
+local function generate_private_signature(url, time, app_id, app_secret)
+    local url_path = extract_url(url)
+    if not url_path then return nil end
+    local hash = Sha256(string.format("%s%d%s%s", app_id, time, url_path, app_secret))
+    return Base64.encode(hex_to_bin(hash))
+end
+
 -- 写入history.json
 -- 读取episodeId获取danmaku
 function set_episode_id(input, from_menu, api_server)
@@ -59,7 +66,7 @@ function get_danmaku_fallback(query)
     local function do_fallback()
         if options.fallback_server == "" then return end
         local url = options.fallback_server .. "/?ac=dm&url=" .. query
-        msg.verbose("尝试获取弹幕：" .. url)
+        msg.verbose("尝试获取弹幕：" .. redact_api_url(url))
 
         local args = make_danmaku_request_args("GET", url)
         if not args then return end
@@ -162,12 +169,22 @@ function make_danmaku_request_args(method, url, headers, body)
 
     if url:find("api%.dandanplay%.") then
         local time = os.time()
-        local appid = "UgjRIH45lE1BBLNmir1WKw=="
-        local app_accept = "SzuWlFZAPRMqeWf9qmfp8dcvYr3hvxuSrIRZuAeEfko="
+        local private_app_id = tostring(options.dandanplay_app_id or "")
+        local private_app_secret = tostring(options.dandanplay_app_secret or "")
+        local request_app_id, request_signature
+        if private_app_id ~= "" and private_app_secret ~= "" then
+            request_app_id = private_app_id
+            request_signature = generate_private_signature(url, time, private_app_id, private_app_secret)
+        else
+            local appid = "UgjRIH45lE1BBLNmir1WKw=="
+            local app_accept = "SzuWlFZAPRMqeWf9qmfp8dcvYr3hvxuSrIRZuAeEfko="
+            request_app_id = AES.ECB.decrypt(KEY, Base64.decode(appid))
+            request_signature = generateXSignature(url, time, appid, app_accept)
+        end
         table.insert(args, '-H')
-        table.insert(args, string.format('X-AppId: %s', AES.ECB.decrypt(KEY, Base64.decode(appid))))
+        table.insert(args, string.format('X-AppId: %s', request_app_id))
         table.insert(args, '-H')
-        table.insert(args, string.format('X-Signature: %s', generateXSignature(url, time, appid, app_accept)))
+        table.insert(args, string.format('X-Signature: %s', request_signature))
         table.insert(args, '-H')
         table.insert(args, string.format('X-Timestamp: %s', time))
     end
@@ -283,7 +300,7 @@ local function match_anime()
     local function per_response(server, err, out)
         if matched then return end
         if err then
-            msg.debug(("search anime failed for %s: %s"):format(server, tostring(err)))
+            msg.debug(("search anime failed for %s: %s"):format(redact_api_url(server), tostring(err)))
             return
         end
         local data = utils.parse_json(out)
@@ -395,7 +412,7 @@ local function match_file(file_path, file_name, callback)
     local function per_response(server, err, out)
         if matched then return end
         if err then
-            msg.debug(("match failed for %s: %s"):format(server, tostring(err)))
+            msg.debug(("match failed for %s: %s"):format(redact_api_url(server), tostring(err)))
             return
         end
         local data = utils.parse_json(out)
@@ -509,7 +526,7 @@ end
 function fetch_danmaku(episodeId, from_menu, api_server)
     local url = api_server .. "/api/v2/comment/" .. episodeId .. "?withRelated=true&chConvert=0"
     show_message("弹幕加载中...", 30)
-    msg.verbose("尝试获取弹幕：" .. url)
+    msg.verbose("尝试获取弹幕：" .. redact_api_url(url))
     local args = make_danmaku_request_args("GET", url)
 
     if args == nil then
@@ -609,7 +626,7 @@ function add_danmaku_source_online(query, from_menu)
     local function per_response(server, err, out)
         if matched then return end
         if err then
-            msg.debug(("extcomment failed for %s: %s"):format(server, tostring(err)))
+            msg.debug(("extcomment failed for %s: %s"):format(redact_api_url(server), tostring(err)))
             return
         end
         local data = utils.parse_json(out)

@@ -1,0 +1,10 @@
+# Copy this file to script-opts/uosc_danmaku.conf.
+# Never commit real AppSecret values or tokens embedded in self-hosted URLs.
+
+# Search all compatible services in parallel. The text after | is shown as a source label.
+api_server=https://api.dandanplay.net|官方,http://127.0.0.1:9321/YOUR_TOKEN|自建
+
+# Optional private credentials issued by https://dev.dandanplay.com/.
+# Leave both empty to use the upstream shared application credentials.
+dandanplay_app_id=
+dandanplay_app_secret=

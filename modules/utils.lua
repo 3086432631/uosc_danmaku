@@ -475,6 +475,16 @@ function get_api_server_list(api_server_str, meta)
     return urls
 end
 
+-- Hide a token embedded in a self-hosted API base URL before logging it.
+function redact_api_url(url)
+    url = tostring(url or "")
+    local prefix, token, suffix = url:match("^(https?://[^/]+)/([^/]+)(/api/v2/.*)$")
+    if prefix and token and suffix then return prefix .. "/***" .. suffix end
+    local host, last = url:match("^(https?://[^/]+)/([^/]+)$")
+    if host and last and not last:find("%.") then return host .. "/***" end
+    return url
+end
+
 --读history 和 写history
 function read_file(file_path)
     local file = io.open(file_path, "r") -- 打开文件，"r"表示只读模式
