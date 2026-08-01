@@ -57,6 +57,8 @@
 
 16. 自定义插件相关提示的显示位置，可以自由调节距离画面左上角的两个维度的距离（具体设置方法详见[message_x配置项说明](#message_x)和[message_y配置项说明](#message_y)）
 
+17. 可选的 Bangumi 自动标记：弹幕匹配成功后复用作品与集数信息，播放达到设定进度时自动把本集标记为看过；看完已播出的最后一集后可将条目从“在看”改为“看过”。该功能默认关闭，不配置 Token 时不会发送请求。
+
 无需亲自下载整合弹幕文件资源，无需亲自处理文件格式转换，在mpv播放器中一键加载包含了哔哩哔哩、巴哈姆特等弹幕网站弹幕的弹弹play的动画弹幕。
 
 插件本身支持Linux和Windows平台。项目依赖于[uosc UI框架](https://github.com/tomasklaen/uosc)。欲使用本插件强烈建议为mpv播放器中安装uosc。uosc的安装步骤可以参考其[官方安装教程](https://github.com/tomasklaen/uosc?tab=readme-ov-file#install)。当然，如果使用[MPV_lazy](https://github.com/hooke007/MPV_lazy)等内置了uosc的懒人包则只需安装本插件即可。
@@ -808,6 +810,41 @@ dandanplay_app_secret=YOUR_APP_SECRET
 
 <details>
 <summary>
+Bangumi 自动标记
+
+> 播放达到阈值后自动标记本集为看过
+
+</summary>
+
+### Bangumi 自动标记
+
+该功能复用插件已经匹配到的动画名称和集数，不会重新猜测文件名。默认关闭，需安装 Python 3 和 curl。
+
+在 [Bangumi Access Token 页面](https://next.bgm.tv/demo/access-token)生成个人 Token，然后仅在本机的 `script-opts/uosc_danmaku.conf` 中填写：
+
+```ini
+bangumi_scrobble=yes
+bangumi_access_token=YOUR_BANGUMI_TOKEN
+bangumi_watched_percent=90
+bangumi_auto_complete=yes
+bangumi_private=no
+```
+
+- `bangumi_watched_percent`：播放达到该百分比后标记，默认 `90`。
+- `bangumi_auto_complete`：看完已播出的最后一集后，将条目状态改为“看过”。
+- `bangumi_private`：是否将收藏设为私密；默认 `no`，即普通“看过”。
+- `bangumi_min_duration`：短于该秒数的视频不自动标记，默认 `300`。
+- `bangumi_python_path`、`bangumi_curl_path`：无法自动找到程序时可手动填写路径。
+- `bangumi_proxy`：只给 Bangumi 请求使用的可选代理。
+
+Token 通过子进程标准输入传递，不会出现在命令行参数或正常日志中。脚本只在功能开启、剧集识别成功且播放达到阈值后访问 Bangumi API。默认快捷键 `Ctrl+Shift+b` 显示状态，也可发送脚本消息 `bangumi-scrobble-now` 立即同步本集。
+
+</details>
+
+---
+
+<details>
+<summary>
 fallback_server
 
 > 自定义b站和爱腾优的弹幕获取的兜底服务器地址
@@ -1092,6 +1129,15 @@ blacklist_path=
 
 - `user-data/uosc_danmaku/danmaku-switch-on`
     从`user-data/uosc_danmaku/danmaku-switch-on`属性中可以获取到表示当前弹幕开关状态的布尔值，具体用法可以参考[此issue](https://github.com/Tony15246/uosc_danmaku/issues/362)
+
+- `user-data/uosc_danmaku/anime-title`
+- `user-data/uosc_danmaku/episode-title`
+- `user-data/uosc_danmaku/episode-number`
+- `user-data/uosc_danmaku/anime-id`
+- `user-data/uosc_danmaku/episode-id`
+- `user-data/uosc_danmaku/match-server`
+
+    当弹幕服务成功匹配剧集后，上述属性会发布当前动画、集数和匹配服务信息，可供 Bangumi 自动标记等可选功能复用。
 
 ## 常见问题
 

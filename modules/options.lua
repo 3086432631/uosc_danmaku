@@ -10,6 +10,19 @@ options = {
     -- Keep these in script-opts/uosc_danmaku.conf; never commit real values.
     dandanplay_app_id = "",
     dandanplay_app_secret = "",
+    -- 可选：播放达到阈值后自动在 Bangumi 标记本集为看过。
+    -- Token 只应保存在本地 script-opts/uosc_danmaku.conf 中。
+    bangumi_scrobble = false,
+    bangumi_access_token = "",
+    bangumi_watched_percent = 90,
+    bangumi_auto_complete = true,
+    bangumi_private = false,
+    bangumi_min_duration = 300,
+    bangumi_python_path = "",
+    bangumi_curl_path = "",
+    bangumi_proxy = "",
+    bangumi_cache_path = "~~/_cache/uosc-danmaku-bangumi.json",
+    bangumi_status_key = "Ctrl+Shift+b",
     -- 指定 b 站和爱腾优的弹幕获取的兜底服务器地址，主要用于获取非动画弹幕
     -- 可用： https://api.danmu.icu，https://dmku.hls.one
     fallback_server = "https://api.danmu.icu",

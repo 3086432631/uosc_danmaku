@@ -41,6 +41,22 @@ DANMAKU_SWITCH_ON = string.format("user-data/%s/danmaku-switch-on", mp.get_scrip
 mp.set_property_bool(DANMAKU_SWITCH_ON, false)
 DANMAKU_COUNT = string.format("user-data/%s/danmaku-count", mp.get_script_name())
 mp.set_property_native(DANMAKU_COUNT, 0)
+
+-- Publish the matched episode as stable mpv user-data so optional companion
+-- features (such as Bangumi scrobbling) do not need to duplicate matching.
+function publish_episode_metadata(episode_id, episode_number, anime_id, api_server)
+    episode_id = tonumber(episode_id)
+    episode_number = tonumber(episode_number) or (episode_id and episode_id % 1000)
+    anime_id = tonumber(anime_id) or (episode_id and math.floor(episode_id / 10000))
+    local prefix = string.format("user-data/%s/", mp.get_script_name())
+    mp.set_property_native(prefix .. "anime-title", DANMAKU.anime or "")
+    mp.set_property_native(prefix .. "episode-title", DANMAKU.episode or "")
+    mp.set_property_native(prefix .. "episode-number", episode_number)
+    mp.set_property_native(prefix .. "anime-id", anime_id)
+    mp.set_property_native(prefix .. "match-server", api_server or "")
+    -- Set episode-id last: observers use it as the metadata-ready signal.
+    mp.set_property_native(prefix .. "episode-id", episode_id)
+end
 KEY = table_to_zero_indexed({
     0x00,0x01,0x02,0x03,0x04,
     0x05,0x06,0x07,0x08,0x09,
@@ -349,6 +365,7 @@ function write_history(episodeid, api_server)
         history[dir].animeTitle = DANMAKU.anime
         history[dir].episodeTitle = DANMAKU.episode
         history[dir].episodeNumber = episodeNumber
+        history[dir].animeId = DANMAKU.anime_id
         if episodeid then
             history[dir].episodeId = episodeid
         elseif DANMAKU.extra then
@@ -604,6 +621,7 @@ function auto_load_danmaku(path, dir, filename, number)
             if history_dir ~= nil then
                 --2.如果存在，则获取number和id
                 DANMAKU.anime = history_dir.animeTitle
+                DANMAKU.anime_id = history_dir.animeId
                 local episode_number = history_dir.episodeTitle and history_dir.episodeTitle:match("%d+")
                 local history_number = history_dir.episodeNumber
                 local history_id = history_dir.episodeId
@@ -628,6 +646,7 @@ function auto_load_danmaku(path, dir, filename, number)
                 if playing_number ~= nil then
                     local x = playing_number - history_number --获取集数差值
                     DANMAKU.episode = episode_number and string.format("第%s话", episode_number + x) or history_dir.episodeTitle
+                    DANMAKU.episode_number = playing_number
                     DANMAKU.api_server = history_api_server or nil
                     show_message("自动加载上次匹配的弹幕", 3)
                     msg.verbose("自动加载上次匹配的弹幕")
@@ -774,3 +793,7 @@ mp.register_script_message("open_source_delay_menu", open_delay_menu)
 mp.register_script_message("open_search_danmaku_menu", open_input_menu)
 mp.register_script_message("open_add_source_menu", open_add_menu)
 mp.register_script_message("open_add_total_menu", open_add_total_menu)
+
+if options.bangumi_scrobble then
+    require("modules/bangumi_scrobble").setup()
+end

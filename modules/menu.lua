@@ -332,7 +332,8 @@ function get_episodes(animeTitle, bangumiId, api_server)
                 title = episode.episodeTitle,
                 hint = episode.episodeNumber,
                 value = { "script-message-to", mp.get_script_name(), "load-danmaku",
-                animeTitle, episode.episodeTitle, episode.episodeId, api_server },
+                animeTitle, episode.episodeTitle, episode.episodeId, api_server,
+                episode.episodeNumber, bangumiId },
                 keep_open = false,
                 selectable = true,
             })
@@ -1380,10 +1381,12 @@ mp.register_script_message("search-episodes-event", function(animeTitle, bangumi
     get_episodes(animeTitle, bangumiId, api_server)
 end)
 
-mp.register_script_message("load-danmaku", function(animeTitle, episodeTitle, episodeId, api_server)
+mp.register_script_message("load-danmaku", function(animeTitle, episodeTitle, episodeId, api_server, episodeNumber, animeId)
     ENABLED = true
     DANMAKU.anime = animeTitle
     DANMAKU.episode = episodeTitle
+    DANMAKU.episode_number = tonumber(episodeNumber)
+    DANMAKU.anime_id = tonumber(animeId)
     set_episode_id(episodeId, true, api_server)
 end)
 

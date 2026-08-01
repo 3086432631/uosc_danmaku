@@ -57,6 +57,7 @@ function set_episode_id(input, from_menu, api_server)
 
     local episodeId = tonumber(input)
     write_history(episodeId, selected_server)
+    publish_episode_metadata(episodeId, DANMAKU.episode_number, DANMAKU.anime_id, selected_server)
     set_danmaku_button()
     fetch_danmaku(episodeId, from_menu, selected_server)
 end
@@ -265,6 +266,8 @@ local function match_episode(animeTitle, bangumiId, episode_num, api_server)
             if ep_num and ep_num == tonumber(episode_num) then
                 DANMAKU.anime = animeTitle
                 DANMAKU.episode = episode.episodeTitle
+                DANMAKU.anime_id = tonumber(bangumiId)
+                DANMAKU.episode_number = ep_num
                 set_episode_id(episode.episodeId, nil, api_server)
                 break
             end
@@ -422,6 +425,8 @@ local function match_file(file_path, file_name, callback)
         matched = true
         DANMAKU.anime = data.matches[1].animeTitle
         DANMAKU.episode = data.matches[1].episodeTitle
+        DANMAKU.anime_id = tonumber(data.matches[1].animeId)
+        DANMAKU.episode_number = tonumber(data.matches[1].episodeNumber)
 
         set_episode_id(data.matches[1].episodeId, nil, server)
         if cancel_fn then pcall(cancel_fn) end
