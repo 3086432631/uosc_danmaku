@@ -23,6 +23,18 @@ options = {
     bangumi_proxy = "",
     bangumi_cache_path = "~~/_cache/uosc-danmaku-bangumi.json",
     bangumi_status_key = "Ctrl+Shift+b",
+    -- 可选：使用 AniDB 元数据从 AniSkip 查询 OP/ED 时间并自动跳过。
+    aniskip = false,
+    aniskip_auto_skip = true,
+    aniskip_countdown = 3,
+    aniskip_skip_op = true,
+    aniskip_skip_ed = true,
+    aniskip_notify_after_ed = true,
+    aniskip_after_ed_threshold = 8,
+    aniskip_cache_path = "~~/uosc-danmaku-aniskip.json",
+    aniskip_proxy = "",
+    aniskip_status_key = "Ctrl+Shift+o",
+    aniskip_cancel_key = "Ctrl+Shift+x",
     -- 指定 b 站和爱腾优的弹幕获取的兜底服务器地址，主要用于获取非动画弹幕
     -- 可用： https://api.danmu.icu，https://dmku.hls.one
     fallback_server = "https://api.danmu.icu",

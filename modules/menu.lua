@@ -85,17 +85,51 @@ local function make_handle_response(ctx)
             end
         end
 
+        local function add_source_status(text)
+            ctx.server_items[server] = ctx.server_items[server] or {}
+            local note = (ctx.server_notes and ctx.server_notes[server]) or "弹幕源"
+            table.insert(ctx.server_items[server], {
+                title = "[" .. note .. "] " .. text,
+                value = "",
+                italic = true,
+                keep_open = true,
+                selectable = false,
+            })
+        end
+
         if err then
             msg.debug(("search anime failed for %s: %s"):format(redact_api_url(server), tostring(err)))
+            add_source_status("连接失败")
             ctx.remaining.n = math.max(0, ctx.remaining.n - 1)
             if ctx.remaining.n == 0 then pcall(do_final_update) end
             return
         end
         local data = utils.parse_json(out)
-        if not data or not data.animes then
+        if not data then
+            add_source_status("返回内容不是合法 JSON")
             ctx.remaining.n = math.max(0, ctx.remaining.n - 1)
             if ctx.remaining.n == 0 then pcall(do_final_update) end
             return
+        end
+        if not data.animes then
+            local code = tonumber(data.errorCode)
+            if code == 401 then
+                add_source_status("凭证错误（HTTP 401）")
+            elseif code == 429 then
+                add_source_status("配额已用完（HTTP 429）")
+            elseif code and code >= 500 then
+                add_source_status("服务端异常（HTTP " .. tostring(code) .. "）")
+            elseif data.success == false then
+                add_source_status("请求失败")
+            else
+                add_source_status("返回格式不兼容")
+            end
+            ctx.remaining.n = math.max(0, ctx.remaining.n - 1)
+            if ctx.remaining.n == 0 then pcall(do_final_update) end
+            return
+        end
+        if #data.animes == 0 then
+            add_source_status("没有搜索结果")
         end
         for _, anime in ipairs(data.animes) do
             local key = anime.bangumiId or (anime.animeTitle and anime.animeTitle:gsub("%s+", " ") or nil)
@@ -1201,6 +1235,10 @@ local total_menu_items_config = {
     { title = "弹幕样式", action = "open_danmaku_style_menu" },
     { title = "弹幕内容", action = "open_content_danmaku_menu" },
 }
+
+if options.aniskip then
+    total_menu_items_config[#total_menu_items_config + 1] = { title = "AniSkip 自动跳过设置", action = "aniskip-open-menu" }
+end
 
 function open_add_total_menu_uosc()
     local items = {}
