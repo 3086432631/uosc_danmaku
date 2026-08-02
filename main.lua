@@ -1,4 +1,4 @@
-VERSION = "2.2.0"
+VERSION = "2.2.0+enhanced.1"
 
 mp.commandv('script-message', 'uosc_danmaku-version', VERSION)
 
@@ -796,4 +796,8 @@ mp.register_script_message("open_add_total_menu", open_add_total_menu)
 
 if options.bangumi_scrobble then
     require("modules/bangumi_scrobble").setup()
+end
+
+if options.aniskip then
+    require("modules/aniskip").setup()
 end

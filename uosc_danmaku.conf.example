@@ -16,3 +16,14 @@ bangumi_access_token=
 bangumi_watched_percent=90
 bangumi_auto_complete=yes
 bangumi_private=no
+
+# Optional AniSkip integration. Uses the matched official AniDB ID to obtain
+# OP/ED timestamps. It reuses curl and does not require Python.
+aniskip=no
+aniskip_auto_skip=yes
+aniskip_countdown=3
+aniskip_skip_op=yes
+aniskip_skip_ed=yes
+aniskip_notify_after_ed=yes
+aniskip_after_ed_threshold=8
+aniskip_proxy=

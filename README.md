@@ -59,6 +59,10 @@
 
 17. 可选的 Bangumi 自动标记：弹幕匹配成功后复用作品与集数信息，播放达到设定进度时自动把本集标记为看过；看完已播出的最后一集后可将条目从“在看”改为“看过”。该功能默认关闭，不配置 Token 时不会发送请求。
 
+18. 可选的 AniSkip 自动跳过：复用弹弹play官方匹配提供的 AniDB 编号，查询本集 OP/ED 时间，经过可配置倒计时后自动跳过；进入 ED 时还能提醒片尾后是否可能存在预告或彩蛋。该功能默认关闭，无需 Python。
+
+19. 多弹幕源搜索会按来源显示连接失败、凭证错误、配额耗尽、服务端异常、非法 JSON 或无结果，不再用空白菜单隐藏故障原因。
+
 无需亲自下载整合弹幕文件资源，无需亲自处理文件格式转换，在mpv播放器中一键加载包含了哔哩哔哩、巴哈姆特等弹幕网站弹幕的弹弹play的动画弹幕。
 
 插件本身支持Linux和Windows平台。项目依赖于[uosc UI框架](https://github.com/tomasklaen/uosc)。欲使用本插件强烈建议为mpv播放器中安装uosc。uosc的安装步骤可以参考其[官方安装教程](https://github.com/tomasklaen/uosc?tab=readme-ov-file#install)。当然，如果使用[MPV_lazy](https://github.com/hooke007/MPV_lazy)等内置了uosc的懒人包则只需安装本插件即可。
@@ -838,6 +842,50 @@ bangumi_private=no
 - `bangumi_proxy`：只给 Bangumi 请求使用的可选代理。
 
 Token 通过子进程标准输入传递，不会出现在命令行参数或正常日志中。脚本只在功能开启、剧集识别成功且播放达到阈值后访问 Bangumi API。默认快捷键 `Ctrl+Shift+b` 显示状态，也可发送脚本消息 `bangumi-scrobble-now` 立即同步本集。
+
+</details>
+
+---
+
+<details>
+<summary>
+AniSkip 自动跳过
+
+> 根据当前剧集自动识别并跳过 OP/ED
+
+</summary>
+
+### AniSkip 自动跳过
+
+该功能只在弹弹play官方服务成功匹配并提供可信 AniDB 编号后查询数据。它先通过 AniMap 将 AniDB 映射到 MyAnimeList，再从 AniSkip 获取本集 OP/ED 时间；映射结果会缓存在本地。自建弹幕服务返回的内部编号不会被误当作 AniDB 编号。
+
+功能默认关闭。在本机 `script-opts/uosc_danmaku.conf` 中填写：
+
+```ini
+aniskip=yes
+aniskip_auto_skip=yes
+aniskip_countdown=3
+aniskip_skip_op=yes
+aniskip_skip_ed=yes
+aniskip_notify_after_ed=yes
+aniskip_after_ed_threshold=8
+aniskip_proxy=
+```
+
+- `aniskip_auto_skip`：是否自动跳转；关闭后仍可查看匹配状态。
+- `aniskip_countdown`：进入 OP/ED 后等待多少秒再跳过，默认 `3` 秒。
+- `aniskip_skip_op`、`aniskip_skip_ed`：分别控制是否跳过片头和片尾。
+- `aniskip_notify_after_ed`：片尾之后仍有内容时显示提醒。
+- `aniskip_after_ed_threshold`：片尾结束后至少剩余多少秒才提醒，默认 `8` 秒。
+- `aniskip_cache_path`：AniDB 到 MyAnimeList 映射缓存位置。
+- `aniskip_proxy`：AniMap/AniSkip 无法直连时使用的独立 HTTP 代理，例如 `http://127.0.0.1:7897`。
+
+默认快捷键：
+
+- `Ctrl+Shift+o`：显示 AniSkip 匹配状态。
+- `Ctrl+Shift+x`：取消当前跳过倒计时，本集对应片段不再自动跳过。
+
+开启后，“弹幕设置”总菜单还会出现 AniSkip 状态、本集禁用/恢复和取消倒计时入口。AniSkip 没有收录某集时只会显示无数据，不会影响弹幕加载和播放。
 
 </details>
 
